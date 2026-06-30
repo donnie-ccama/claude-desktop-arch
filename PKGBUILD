@@ -109,6 +109,13 @@ build() {
   local _asar_exec="$(realpath ./node_modules/.bin/asar)"
   echo "✓ Using local asar: $_asar_exec"
 
+  # Electron v42+ no longer downloads its binary via a postinstall hook,
+  # so we trigger it explicitly here. Without this, the packaged
+  # node_modules/electron ships without dist/ and the launcher tries to
+  # download into the root-owned /usr/lib path at runtime, which fails.
+  echo "Downloading Electron binary..."
+  node ./node_modules/electron/install.js || { echo "electron binary download failed"; exit 1; }
+
   # Extract the Windows installer using 7zip
   echo "Extracting Windows installer..."
   7z x -y "$_installer_file" || { echo "Extraction failed"; exit 1; } # Exit if extraction fails
